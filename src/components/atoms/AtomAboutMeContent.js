@@ -8,7 +8,7 @@ import { useHeroCopy } from '../../data/heroCopy';
 // Portfolio/Canon/voice.md. Words are otherwise unchanged.
 //
 // Only the first paragraph sits in the about box, so the hero stays short.
-// The other two are comments: pins on the edge of the box that open to read
+// The rest are comments: pins on the edge of the box that open to read
 // (`aboutComments` below, shown by components/comments/CommentPins.js).
 
 const p = 'text-sm lg:text-base font-inter font-normal text-surface-foreground300-light dark:text-surface-foreground300-dark leading-relaxed';
@@ -16,18 +16,25 @@ const p = 'text-sm lg:text-base font-inter font-normal text-surface-foreground30
 // Every link here leaves the site, so each one is an ExternalLink: a new-tab
 // icon, and for Ariso and SciSummary a picture of the page on hover.
 
+// Bold words inside a comment, for a reader who skims.
+const B = ({ children }) => (
+  <strong className="font-semibold text-surface-foreground100-light dark:text-surface-foreground100-dark">{children}</strong>
+);
+
 // `preview` is what a pin shows before it is opened: the first words of the
 // comment. `body` is the whole thing. `link` is optional: a page on the site
-// with more, shown as a button under the comment.
+// with more, shown as a button under the comment. `title` is optional too: the
+// heading on the open card, in place of "Comment".
 export const aboutComments = [
   {
     id: 'hats',
     preview: "I've worn many hats in my career.",
-    // The side projects page is a placeholder for now (pages/SideProjectsPage.js).
+    // Back on 2026-11-30 (Erica: "have a link in the i have worn many hats to my
+    // side projects page like the about me comment does"). It was off from
+    // 2026-11-19 while that page was empty. The page lists Education and
+    // Founding Designer now (pages/SideProjectsPage.js).
     // TODO(Erica): the label is a placeholder in your voice. Change the words here.
-    // Off for now with the nav's Side Projects button (Erica, 2026-11-19).
-    // Uncomment to bring it back.
-    // link: { to: '/side-projects', label: 'My Side Projects' },
+    link: { to: '/side-projects', label: 'My Side Projects' },
     body: (
       <p>
         I've worn many hats in my career. I'm a{' '}
@@ -56,6 +63,31 @@ export const aboutComments = [
       <p>
         When I'm not building tech, you can find me experimenting with coffee art, enjoying adventures with my high school sweetheart (now husband), or brainstorming new ideas with my son. Life is one big, creative playground, and I wouldn't have it any other way.
       </p>
+    ),
+  },
+  {
+    // Erica, 2026-11-30: "Add a comment bubble to my main page maybe title it
+    // thoughts." The points are hers (AI makes her faster, she looks at the
+    // deeper problem, and influence, management, preference and risk tolerance
+    // are the new markers, not token counts). The sentences are a first pass in
+    // her voice. TODO(Erica): change the words here.
+    id: 'thoughts',
+    title: 'Thoughts on AI',
+    preview: 'I love using AI because it makes me faster.',
+    // Erica, 2026-11-30: "Bold the comments to make it easy to scan and drop the
+    // last sentence". The bold words are the ones a skimmer should catch.
+    body: (
+      <>
+        <p>
+          I love using AI because it <B>makes me faster</B>. But I always look at <B>the deeper problem</B> first.
+        </p>
+        <p className="mt-3">
+          Anyone can generate an interface now, so that no longer sets a product maker apart. The new markers are <B>influence, management, preference and risk tolerance</B>. How many gen AI tokens you can use isn't one of them.
+        </p>
+        <p className="mt-3">
+          What matters more is <B>understanding a complicated problem</B> and using <B>good judgment</B> on it.
+        </p>
+      </>
     ),
   },
 ];

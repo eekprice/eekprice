@@ -1,4 +1,5 @@
 import { education } from './education';
+import { founding } from './founding';
 
 // The items in the Side Projects menu in the nav, top to bottom
 // (components/SideProjectsButton.js). An item with `to` is a page on this
@@ -22,7 +23,16 @@ export const sideProjects = [
     image: education.items[0].image,
     button: 'See Education',
   },
-  // A placeholder page for now (pages/FoundingDesignerPage.js). Erica,
-  // 2026-11-20: "make this item founding designer and add a coming soon page".
-  { to: '/founding-designer', title: 'Founding Designer', dot: DOT },
+  // Erica, 2026-11-20: "make this item founding designer". Its page has real
+  // content now, so it is a card on the Side Projects page too (2026-11-30),
+  // with words and a picture from its own page data.
+  {
+    to: '/founding-designer',
+    dot: DOT,
+    eyebrow: 'Startups',
+    title: founding.title,
+    text: founding.tagline,
+    image: '/images/founding/scisummary-library.webp',
+    button: 'See Founding Designer',
+  },
 ];

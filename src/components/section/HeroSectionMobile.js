@@ -112,7 +112,8 @@ function HeroSectionMobile({ onReady, instant = false }) {
         {hero.subline}
       </motion.p>
 
-      <motion.div variants={box} className="relative w-full mt-7" style={{ transformOrigin: 'top center' }}>
+      {/* Room above the box for the comment pins that sit on its top edge. */}
+      <motion.div variants={box} className="relative w-full mt-10" style={{ transformOrigin: 'top center' }}>
         <PersonalityScene
           drawDelay={reduceMotion || instant ? 0 : 450}
           revealDelay={reduceMotion || instant ? 0 : 1050}

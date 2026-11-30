@@ -7,16 +7,13 @@ import ProjectCard from '../components/ProjectCard';
 import FloatingNav from '../components/FloatingNav';
 import { sideProjects } from '../data/sideProjects';
 
-// Side Projects, as a page. The pill in the desktop nav opens a small menu of
-// the same items now (components/SideProjectsButton.js), so nothing links here.
-// It is kept for a direct link and for phones later.
+// Side Projects, as a page. The nav opens a small menu of the same items
+// (components/SideProjectsButton.js). The "many hats" comment in the hero
+// links here (Erica, 2026-11-30).
 //
-// It lists Education (Erica, 2026-11-20: bring the button back "and have the
-// education item that way a user can find it"). The card is built like a
-// card on Past Work and sketches itself first. Under it is one pencil
-// wireframe and "coming soon", for the side projects that are not written
-// up yet.
-// TODO(Erica): the real side projects (Ariso, SciSummary, Helix Booking...).
+// It lists Education and Founding Designer, one card each, built like a card
+// on Past Work and sketching itself first. Under them is one pencil wireframe
+// and "coming soon", for side projects that are not written up yet.
 
 const ChevronLeft = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" {...props}>

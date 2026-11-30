@@ -18,8 +18,15 @@ import { openingSeen } from '../../data/opening';
 //
 // `comments` is a list of { id, preview, body, link }. `link` is optional:
 // { to, label }, a page on this site with more, shown as a button under the comment.
+// `title` is optional as well: this comment's own heading on the open card.
 // `meta` is { author, time, title }.
 // `show` starts the posting. `onOpen(index)` fires each time a comment is opened.
+//
+// `spots` scatters the pins, like comments dropped here and there on a board
+// (Erica, 2026-11-30). It is a list with one entry per comment, each a set of
+// CSS offsets from the edges of the parent (`left`, `right`, `top`, `bottom`, in
+// px or percent) that say where that pin sits. The class on the group should
+// then stretch it over the parent. Without `spots` the pins sit in a row.
 
 // When things happen, in ms after `show` turns true. Change the pace here.
 const POST = {
@@ -35,12 +42,14 @@ const GAP = 10; // between the pins and the card
 const EDGE = 16; // closest it gets to the side of the screen
 const NAV = 132; // room kept clear at the bottom for the floating nav
 
-// Put the card beside the pins when there is room (desktop), and under or over
-// them when there is not (phones). Answers in the row's own coordinates.
-function placeCard(row, card) {
+// Put the card beside its pin when there is room, on the right first and then
+// on the left (desktop), and under or over it when there is not (phones). `anchor` is that pin, or the whole row of pins
+// when they sit in a row. Answers in the group's own coordinates.
+function placeCard(group, anchor, card) {
   const viewWidth = document.documentElement.clientWidth;
   const viewHeight = window.innerHeight;
-  const pins = row.getBoundingClientRect();
+  const base = group.getBoundingClientRect();
+  const pins = anchor.getBoundingClientRect();
   const width = card.offsetWidth;
   const height = card.offsetHeight;
   let left;
@@ -51,6 +60,10 @@ function placeCard(row, card) {
     left = pins.right + GAP;
     top = Math.max(EDGE, Math.min(pins.top, viewHeight - NAV - height));
     origin = 'left center';
+  } else if (pins.left - GAP - width >= EDGE) {
+    left = pins.left - GAP - width;
+    top = Math.max(EDGE, Math.min(pins.top, viewHeight - NAV - height));
+    origin = 'right center';
   } else {
     left = Math.max(EDGE, Math.min(pins.left, viewWidth - EDGE - width));
     const below = pins.bottom + GAP;
@@ -60,7 +73,7 @@ function placeCard(row, card) {
     origin = useBelow ? 'top left' : 'bottom left';
   }
 
-  return { left: left - pins.left, top: top - pins.top, origin };
+  return { left: left - base.left, top: top - base.top, origin };
 }
 
 const Avatar = ({ author, className = '' }) => (
@@ -92,13 +105,33 @@ const CLIP = {
   tucked: `inset(0px calc(100% - var(--pin)) 0px 0px ${CLIP_ROUND})`,
 };
 
-function Pin({ comment, meta, isOpen, peeking, controls, reduce, buttonRef, onPress, onPeek }) {
+function Pin({ comment, meta, isOpen, peeking, controls, reduce, spot, spotRef, buttonRef, onPress, onPeek }) {
+  const ref = useRef(null);
+
+  // How far the preview may open before it meets the side of the screen.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const node = ref.current;
+      if (!node) return;
+      const room = document.documentElement.clientWidth - EDGE - node.getBoundingClientRect().left;
+      node.style.setProperty('--room', `${Math.max(room, 0)}px`);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [spot]);
+
   return (
     // The pin's footprint is the tucked bubble. The preview opens over
     // whatever is to its right, so nothing on the page moves.
     <motion.span
-      className="relative block w-[var(--pin)] h-[var(--pin)]"
-      style={{ transformOrigin: 'bottom left', zIndex: peeking ? 1 : 0 }}
+      ref={(node) => { ref.current = node; spotRef?.(node); }}
+      className={`${spot ? 'absolute' : 'relative'} block w-[var(--pin)] h-[var(--pin)]`}
+      style={{
+        transformOrigin: 'bottom left',
+        zIndex: peeking ? 1 : 0,
+        ...spot,
+      }}
       initial={reduce ? false : { scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 420, damping: 24 }}
@@ -122,11 +155,15 @@ function Pin({ comment, meta, isOpen, peeking, controls, reduce, buttonRef, onPr
           style={{ clipPath: peeking ? CLIP.open : CLIP.tucked }}
         >
           <Avatar author={meta.author} className="w-8 h-8 text-sm" />
-          <span className="flex flex-col min-w-0 max-w-[13rem] font-inter text-xs leading-snug">
+          <span
+            className="flex flex-col min-w-0 overflow-hidden font-inter text-xs leading-snug"
+            // 4rem is the avatar plus the bubble's own padding.
+            style={{ maxWidth: 'min(13rem, calc(var(--room, 100vw) - 4rem))' }}
+          >
             <span className="flex items-baseline gap-1.5 whitespace-nowrap">
               <span className="sr-only">Comment from</span>
               <span className="font-semibold text-slate-800">{meta.author}</span>
-              <span className="text-slate-600">{meta.time}</span>
+              <span className="truncate text-slate-600">{meta.time}</span>
             </span>
             <span className="truncate text-slate-900">{comment.preview}</span>
           </span>
@@ -148,17 +185,19 @@ function Pin({ comment, meta, isOpen, peeking, controls, reduce, buttonRef, onPr
   );
 }
 
-function Card({ id, comment, meta, rowRef, reduce, onClose }) {
+function Card({ id, comment, meta, rowRef, getAnchor, reduce, onClose }) {
   const ref = useRef(null);
   const [spot, setSpot] = useState(null);
 
   useLayoutEffect(() => {
     const place = () => {
-      if (rowRef.current && ref.current) setSpot(placeCard(rowRef.current, ref.current));
+      const anchor = getAnchor();
+      if (rowRef.current && anchor && ref.current) setSpot(placeCard(rowRef.current, anchor, ref.current));
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placed once per open comment
   }, [rowRef]);
 
   // Once the card is in its spot: move focus into it so a screen reader starts
@@ -176,9 +215,9 @@ function Card({ id, comment, meta, rowRef, reduce, onClose }) {
       ref={ref}
       id={id}
       role="dialog"
-      aria-label={`${meta.title} from ${meta.author}`}
+      aria-label={`${comment.title || meta.title} from ${meta.author}`}
       tabIndex={-1}
-      className="absolute w-[min(22.5rem,calc(100vw-2rem))] scroll-mt-4 scroll-mb-24 rounded-2xl border shadow-lg text-left outline-none
+      className="absolute pointer-events-auto w-[min(22.5rem,calc(100vw-2rem))] scroll-mt-4 scroll-mb-24 rounded-2xl border shadow-lg text-left outline-none
         bg-surface-background100-light dark:bg-surface-background100-dark
         border-surface-outline-light dark:border-surface-outline-dark"
       style={{
@@ -194,7 +233,7 @@ function Card({ id, comment, meta, rowRef, reduce, onClose }) {
     >
       <div className="flex items-center justify-between pl-4 pr-2 py-2 border-b border-surface-outline-light dark:border-surface-outline-dark">
         <p className="font-inter text-sm font-semibold text-surface-foreground100-light dark:text-surface-foreground100-dark">
-          {meta.title}
+          {comment.title || meta.title}
         </p>
         <Button variant="ghost" size="icon-sm" aria-label="Close comment" onClick={onClose}>
           <CloseIcon />
@@ -228,12 +267,13 @@ function Card({ id, comment, meta, rowRef, reduce, onClose }) {
   );
 }
 
-function CommentPins({ comments, meta, show = true, onOpen, className = '' }) {
+function CommentPins({ comments, meta, show = true, onOpen, spots, className = '' }) {
   const reduce = useReducedMotion();
   // Back on Home after the opening has played: the pins are already posted.
   const still = useRef(openingSeen()).current;
   const rowRef = useRef(null);
   const pinRefs = useRef([]);
+  const spotRefs = useRef([]); // each pin's footprint, which is what a card sits beside
   const cardId = useId();
   const [posted, setPosted] = useState(0); // how many pins are on the board
   const [fresh, setFresh] = useState(-1); // the pin that was just posted and still shows its preview
@@ -304,7 +344,7 @@ function CommentPins({ comments, meta, show = true, onOpen, className = '' }) {
       role="group"
       aria-label="Comments"
       onBlur={onBlur}
-      className={`flex items-end gap-2 [--pin:2.75rem] ${className}`}
+      className={`[--pin:2.75rem] ${spots ? 'pointer-events-none' : 'flex items-end gap-2'} ${className}`}
     >
       {comments.slice(0, posted).map((comment, i) => (
         <Pin
@@ -316,6 +356,8 @@ function CommentPins({ comments, meta, show = true, onOpen, className = '' }) {
           peeking={openIndex === -1 && (peek === i || fresh === i)}
           controls={cardId}
           reduce={reduce}
+          spot={spots ? spots[i % spots.length] : undefined}
+          spotRef={(node) => { spotRefs.current[i] = node; }}
           buttonRef={(node) => { pinRefs.current[i] = node; }}
           onPress={() => press(i)}
           onPeek={(on) => setPeek((now) => (on ? i : now === i ? -1 : now))}
@@ -329,6 +371,7 @@ function CommentPins({ comments, meta, show = true, onOpen, className = '' }) {
             comment={open}
             meta={meta}
             rowRef={rowRef}
+            getAnchor={() => (spots ? spotRefs.current[openIndex] : rowRef.current)}
             reduce={reduce}
             onClose={() => close({ refocus: true })}
           />

@@ -6,6 +6,7 @@ import CommentPins from '../comments/CommentPins';
 import { cursorSay } from '../CursorTag';
 import { cursorLines, heroComments } from '../../data/home';
 import Button from '../Button';
+import { useIsMobile } from '../../hooks/useMediaQuery';
 
 // Erica, 2026-11-19: the hero button says "Jump to UX Case Studies", so it
 // goes to the Product Design Case Studies section. It used to say "See My
@@ -25,9 +26,9 @@ const seeWork = () => {
 // The text is the last big piece of the hero to arrive, so `onRevealed` is how
 // the page knows the hero is done.
 //
-// The rest of the bio is posted as comments once the text is in: pins on the
-// box's bottom edge, each one opening a paragraph to read. The first time one
-// is opened, the desktop cursor says a line about it.
+// The rest of the bio is posted as comments once the text is in: pins dropped
+// here and there around the box's edges, each one opening a paragraph to
+// read. The first time one is opened, the desktop cursor says a line about it.
 // The box is drawn the way a rectangle is drawn in FigJam (Erica, 2026-11-20):
 // it starts at its top left corner and is dragged out to its full width and
 // height. `drawDelay` is when the drag starts, in ms after the block is seen,
@@ -35,10 +36,35 @@ const seeWork = () => {
 const DRAW_MS = 650;
 const DRAW_EASE = 'cubic-bezier(0.45, 0, 0.2, 1)';
 
+// Where each comment pin lands around the box (Erica, 2026-11-30: "look like
+// they are being placed randomly", then "vary them could be on the side could
+// be on the bottom could be at the top"). One entry per comment, in the
+// comments' order; each is CSS offsets from the box's edges. A pin is 44px, so
+// `top: -26` leaves 18px of it hanging into the box and `bottom: -22` puts it
+// half on the bottom edge. Uneven on purpose.
+//   wide    Desktop: one on top (right of the photo, under the subline), one on
+//           the bottom edge near the left, one on the right side, where its
+//           preview opens out over the empty canvas.
+//   narrow  Phones and tablets: there is no room beside the box, so top left,
+//           bottom, top again, all left of the middle so a preview has room.
+const SPOTS = {
+  wide: [
+    { left: '26%', top: -26 },
+    { left: '9%', bottom: -22 },
+    { right: -30, top: '50%' },
+  ],
+  narrow: [
+    { left: '5%', top: -28 },
+    { left: '30%', bottom: -22 },
+    { left: '53%', top: -34 },
+  ],
+};
+
 const PersonalityScene = ({ revealDelay = 4000, drawDelay = 0, onRevealed }) => {
   const textRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const reduce = useReducedMotion();
+  const narrow = useIsMobile(); // the same switch as the two hero layouts
   // Back on Home after the opening has played: the text is there with no fade.
   const still = useRef(openingSeen()).current;
   const [drawn, setDrawn] = useState(still);
@@ -129,13 +155,14 @@ const PersonalityScene = ({ revealDelay = 4000, drawDelay = 0, onRevealed }) => 
             <AboutMeContent />
           </div>
 
-          {/* Half on the box, half on the canvas, like a pin dropped on a frame. */}
+          {/* Around the box's edges, like pins dropped on a frame. */}
           <CommentPins
             comments={aboutComments}
             meta={heroComments}
             show={isVisible}
             onOpen={onCommentOpen}
-            className="absolute left-3 lg:left-4 bottom-0 translate-y-1/2 z-30"
+            spots={narrow ? SPOTS.narrow : SPOTS.wide}
+            className="absolute inset-0 z-30"
           />
 
         </div>
@@ -143,8 +170,8 @@ const PersonalityScene = ({ revealDelay = 4000, drawDelay = 0, onRevealed }) => 
 
       {/* The one way into the work from the hero. It arrives a beat after the
           about text, when the sections under the hero are on the page, and
-          scrolls to the first of them. It sits in the middle: the comment pins
-          have the left corner and the heart has the right one. */}
+          scrolls to the first of them. It sits in the middle, and the heart has
+          the right corner. */}
       <div
         className="mt-7 w-full flex justify-center"
         style={{ opacity: isVisible ? 1 : 0, transition: 'opacity 0.5s 0.9s', pointerEvents: isVisible ? 'auto' : 'none' }}
