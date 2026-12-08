@@ -1,70 +1,58 @@
-# Getting Started with Create React App
+# Hi, I'm Erica 👋
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Product consultant by day, founding products by night.
 
-## Available Scripts
+I'm a designer who reads the code, then changes it.
 
-In the project directory, you can run:
+```js
+const erica = {
+  title: "Principal Product Designer",
+  location: "Columbus, OH (remote)",
+  buildsWith: ["Claude Code", "Copilot", "HTML", "CSS", "JavaScript", "Vue", "Java"],
+  alsoKnownAs: "Figma fairy",
+  previousRole: "Disney character performer", // retired
+  currentlyTinkering: true,
+};
+```
 
-### `npm start`
+## What I'm building
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **[Ariso](https://eekprice.vercel.app/founding-designer)**: founding designer. An AI for work. I design how Ari, the AI assistant, talks and acts for a team.
+- **SciSummary**: founding designer. AI that summarizes scientific articles so more people can read research.
+- **By day**: enterprise AI platforms and data-heavy tools, with the design systems, MCPs, and APIs behind them.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## What I care about
 
-### `npm test`
+- **Complex systems.** I get bored without a technical challenge.
+- **Accessibility.** I've written papers and given talks on it. It's one of my favorite things to design for.
+- **Design systems.** Clean, accessible components, so developers can build fast.
+- **Interaction design and motion.** Plus a little gamification.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Changelog
 
-### `npm run build`
+| Version | What shipped |
+| --- | --- |
+| `v5.0` | Principal Product Consultant. Leading product and design on AI and data platforms. |
+| `v4.0` | UX Manager and Principal Product Designer at Yum Brands (KFC, Taco Bell, Pizza Hut, Habit Burger). |
+| `v3.0` | Senior Product Designer at Bitovi. Started the accessibility practice. |
+| `v2.0` | UX Designer at Alliance Data. Payments for store brand apps. |
+| `v1.0` | Went to school for visual communication. Still illustrate for fun. |
+| `v0.1` | Disney character performer. Major breaking change after this release. |
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Side quests
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- Published two papers with AHFE, on accessibility and on UX education
+- Spoke at the AHFE International Conference in Paris
+- Taught UX research and advanced Figma at Memorisely
+- Guest on The Forward Slash Podcast
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Say hi
 
-### `npm run eject`
+- Portfolio: [eekprice.vercel.app](https://eekprice.vercel.app)
+- LinkedIn: [linkedin.com/in/eekprice](https://www.linkedin.com/in/eekprice)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+If your idea needs a clickable prototype by tomorrow, I'm probably already building it.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This repo is also the code for my portfolio site, built with React and Tailwind CSS.
