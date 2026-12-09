@@ -239,7 +239,10 @@ function Home() {
           )}
 
           {/* Product design case studies */}
-          <section id="case-studies" className="relative max-w-[800px] mx-auto px-2 sm:px-4 pt-10 pb-6 scroll-mt-24">
+          {/* Wider on large screens, so more slides show at once (Erica,
+              2026-12-08). 1000px from 1280px and 1200px from 1536px: that leaves
+              room at the sides for the sticky that slides out of each card. */}
+          <section id="case-studies" className="relative max-w-[800px] xl:max-w-[1000px] 2xl:max-w-[1200px] mx-auto px-2 sm:px-4 pt-10 pb-6 scroll-mt-24">
             <SectionHeading>{sectionTitles.caseStudies}</SectionHeading>
 
             <div className="relative space-y-6">
