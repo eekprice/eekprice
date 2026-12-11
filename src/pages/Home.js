@@ -243,7 +243,11 @@ function Home() {
               2026-12-08). 1000px from 1280px and 1200px from 1536px: that leaves
               room at the sides for the sticky that slides out of each card. */}
           <section id="case-studies" className="relative max-w-[800px] xl:max-w-[1000px] 2xl:max-w-[1200px] mx-auto px-2 sm:px-4 pt-10 pb-6 scroll-mt-24">
-            <SectionHeading>{sectionTitles.caseStudies}</SectionHeading>
+            {/* The heading and its rules keep the old 800px section's width
+                (Erica, 2026-12-11). Only the cards under it are wider. */}
+            <div className="max-w-[768px] mx-auto">
+              <SectionHeading>{sectionTitles.caseStudies}</SectionHeading>
+            </div>
 
             <div className="relative space-y-6">
               {designStudies.map((study) => (
